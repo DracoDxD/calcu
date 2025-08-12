@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculadora {
+            background: #1a1a2e;
+            padding: 40px;
+            box-shadow: 
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid #2a2a4e;
+            width: 380px;
+            height: 550px;
+        }
+
+        .pantalla {
+            background: #0f0f1e;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: right;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid #2a2a4e;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .display {
+            color: #ffffff;
+            font-size: 2.8em;
+            font-weight: 300;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            letter-spacing: 1px;
+        }
+
+        .operacion {
+            color: #8e8ea0;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            font-weight: 300;
+        }
+
+        .botones {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            height: 320px;
+        }
+
+        button {
+            padding: 0;
+            border: none;
+            font-size: 1.3em;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: #2a2a4e;
+            color: #ffffff;
+            border: 1px solid #3a3a6e;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        button:hover {
+            background: #3a3a6e;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        button:active {
+            background: #1a1a3e;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .operador {
+            background: #e94560;
+            border: 1px solid #c73650;
+            color: #ffffff;
+        }
+
+        .operador:hover {
+            background: #f27121;
+            border: 1px solid #d65f1a;
+        }
+
+        .operador:active {
+            background: #c73650;
+        }
+
+        .igual {
+            background: #00d2ff;
+            border: 1px solid #00b8e6;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .igual:hover {
+            background: #06ffa5;
+            border: 1px solid #05e693;
+        }
+
+        .igual:active {
+            background: #00b8e6;
+        }
+
+        .limpiar {
+            background: #ff6b6b;
+            border: 1px solid #ee5a52;
+            color: #ffffff;
+        }
+
+        .limpiar:hover {
+            background: #ee5a52;
+            border: 1px solid #dc4c42;
+        }
+
+        .limpiar:active {
+            background: #dc4c42;
+        }
+
+        .cero {
+            grid-column: span 2;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 40px;
+            font-size: 1.8em;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculadora">
+        <h1>Calculadora</h1>
+        <div class="pantalla">
+            <div class="operacion" id="operacion"></div>
+            <div class="display" id="display">0</div>
+        </div>
+        <div class="botones">
+            <button class="limpiar" onclick="limpiar()">C</button>
+            <button class="limpiar" onclick="borrar()">⌫</button>
+            <button class="operador" onclick="agregarOperador('/')">/</button>
+            <button class="operador" onclick="agregarOperador('*')">×</button>
+            
+            <button onclick="agregarNumero('7')">7</button>
+            <button onclick="agregarNumero('8')">8</button>
+            <button onclick="agregarNumero('9')">9</button>
+            <button class="operador" onclick="agregarOperador('-')">-</button>
+            
+            <button onclick="agregarNumero('4')">4</button>
+            <button onclick="agregarNumero('5')">5</button>
+            <button onclick="agregarNumero('6')">6</button>
+            <button class="operador" onclick="agregarOperador('+')">+</button>
+            
+            <button onclick="agregarNumero('1')">1</button>
+            <button onclick="agregarNumero('2')">2</button>
+            <button onclick="agregarNumero('3')">3</button>
+            <button class="igual" onclick="calcular()">=</button>
+            
+            <button class="cero" onclick="agregarNumero('0')">0</button>
+            <button onclick="agregarNumero('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let operacion = document.getElementById('operacion');
+        let expresion = '';
+        let ultimaOperacion = '';
+        let ultimoOperador = '';
+        let ultimoNumero = '';
+        let recienCalculado = false;
+
+        function actualizarDisplay() {
+            display.textContent = expresion || '0';
+            operacion.textContent = ultimaOperacion;
+        }
+
+        function agregarNumero(num) {
+            if (expresion === '0' || expresion === '' || recienCalculado) {
+                expresion = num;
+                recienCalculado = false;
+            } else {
+                expresion += num;
+            }
+            actualizarDisplay();
+        }
+
+        function agregarOperador(op) {
+            if (expresion === '') return;-
+            
+            recienCalculado = false;
+            let ultimo = expresion.slice(-1);
+            if ('+-*/'.includes(ultimo)) {
+                expresion = expresion.slice(0, -1) + op;
+            } else {
+                expresion += op;
+            }
+            actualizarDisplay();
+        }
+
+        function calcular() {
+            if (recienCalculado && ultimoOperador && ultimoNumero) {
+                // Repetir última operación
+                let valorActual = parseFloat(expresion);
+                let operando = parseFloat(ultimoNumero);
+                let resultado;
+                
+                switch (ultimoOperador) {
+                    case '+':
+                        resultado = valorActual + operando;
+                        break;
+                    case '-':
+                        resultado = valorActual - operando;
+                        break;
+                    case '*':
+                    case '×':
+                        resultado = valorActual * operando;
+                        break;
+                    case '/':
+                        resultado = valorActual / operando;
+                        break;
+                }
+                
+                ultimaOperacion = expresion + ' ' + ultimoOperador + ' ' + ultimoNumero + ' = ' + resultado;
+                resultado = Math.round(resultado * 100000000) / 100000000;
+                expresion = resultado.toString();
+                actualizarDisplay();
+                return;
+            }
+            
+            if (expresion === '') return;
+            
+            try {
+                // Reemplazar × por * para evaluar
+                let expr = expresion.replace(/×/g, '*');
+                
+                // Extraer último operador y número para repetición
+                let match = expr.match(/(.*)([\+\-\*\/])([^+\-*/]+)$/);
+                if (match) {
+                    ultimoOperador = match[2];
+                    ultimoNumero = match[3];
+                }
+                
+                // Evaluar la expresión
+                let resultado = Function('"use strict"; return (' + expr + ')')();
+                
+                if (!isFinite(resultado)) {
+                    throw new Error('División por cero');
+                }
+                
+                // Guardar para mostrar
+                ultimaOperacion = expresion + ' = ' + resultado;
+                
+                // Redondear resultado
+                resultado = Math.round(resultado * 100000000) / 100000000;
+                expresion = resultado.toString();
+                recienCalculado = true;
+                
+            } catch (error) {
+                expresion = 'Error';
+                ultimaOperacion = '';
+                ultimoOperador = '';
+                ultimoNumero = '';
+                recienCalculado = false;
+            }
+            
+            actualizarDisplay();
+        }
+
+        function repetirUltimaOperacion() {
+            if (ultimoOperador && ultimoNumero && recienCalculado) {
+                calcular();
+            }
+        }
+
+        function limpiar() {
+            expresion = '';
+            ultimaOperacion = '';
+            ultimoOperador = '';
+            ultimoNumero = '';
+            recienCalculado = false;
+            actualizarDisplay();
+        }
+
+        function borrar() {
+            expresion = expresion.slice(0, -1);
+            recienCalculado = false;
+            actualizarDisplay();
+        }
+
+        // Soporte para teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key >= '0' && e.key <= '9' || e.key === '.') {
+                agregarNumero(e.key);
+            } else if ('+-*/'.includes(e.key)) {
+                agregarOperador(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calcular();
+            } else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+                limpiar();
+            } else if (e.key === 'Backspace') {
+                borrar();
+            }
+        });
+
+        actualizarDisplay();
+    </script>
+</body>
+</html>
